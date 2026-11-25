@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code · Manual de Prompts para Professores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('manual-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+
+:root{
+  --paper:#FFFFFF; --paper-2:#EEF3FB; --card:#FFFFFF; --ink:#0B1E4A; --ink-2:#3A4A6B; --muted:#7483A3; --line:#DCE4F2;
+  --blue:#1D4ED8; --blue-2:#2563EB; --blue-soft:#E4ECFF; --navy:#0B1E4A; --navy-2:#132C66;
+  --accent:#0B1E4A; --accent-ink:#FFFFFF; --coral:#D9485F;
+  --ph-bg:#E4ECFF; --ph-ink:#1A3FAF; --topbar-bg:rgba(255,255,255,.82); --row-hover:#F5F8FE; --checked-bg:#F0F5FF;
+  --ring:rgba(37,99,235,.18); --totop:#0B1E4A; --scrim:rgba(11,30,74,.4); --slot:#F5F8FE;
+  --radius:14px; --shadow:0 1px 2px rgba(11,30,74,.05),0 8px 24px -12px rgba(11,30,74,.18);
+  --ease:cubic-bezier(.22,.8,.26,1);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --paper:#07122B; --paper-2:#0D1C3D; --card:#0F2147; --ink:#E7EDFA; --ink-2:#B3C0DB; --muted:#7F8FB2; --line:#1E3263;
+  --blue:#4D86FF; --blue-2:#6B9BFF; --blue-soft:rgba(77,134,255,.16); --navy:#040B1D; --navy-2:#0B1E4A;
+  --accent:#2F6BFF; --accent-ink:#FFFFFF;
+  --ph-bg:rgba(77,134,255,.18); --ph-ink:#A9C4FF; --topbar-bg:rgba(7,18,43,.82); --row-hover:#13295A; --checked-bg:#12295A;
+  --ring:rgba(77,134,255,.3); --totop:#2F6BFF; --scrim:rgba(0,0,0,.55); --slot:#0D1C3D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{transition:background-color .35s,color .35s;margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+::selection{background:var(--ph-bg)}
+
+/* top progress */
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:60;background:transparent}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#60A5FA);transition:width .12s linear}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px 24px;
+  background:var(--topbar-bg);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+.topbar.scrolled{border-color:var(--line);box-shadow:0 6px 20px -16px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:17px}
+.topbar .current{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45vw;opacity:0;transform:translateY(4px);transition:.35s var(--ease)}
+.topbar.scrolled .current{opacity:1;transform:none}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font:600 14px Figtree;color:var(--ink);cursor:pointer;gap:8px;align-items:center}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:64px 24px 64px;background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(620px 340px at 88% 0%,rgba(37,99,235,.55),transparent 62%),
+  radial-gradient(520px 320px at 0% 100%,rgba(96,165,250,.22),transparent 60%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,#000,transparent 85%);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 85%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:1080px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#A9C4FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px}
+.hero h1{font-family:Fraunces,serif;font-weight:600;font-size:clamp(36px,6vw,64px);line-height:1.04;letter-spacing:-.025em;margin:20px 0 18px;max-width:14ch;color:#fff}
+.hero h1 em{font-style:normal;color:#8DB4FF}
+.hero p.lead{font-size:19px;color:#C9D6F2;max-width:56ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s,background .25s}
+.btn.primary{background:#2563EB;color:#fff;box-shadow:0 10px 24px -10px rgba(37,99,235,.9)}
+.btn.primary:hover{background:#3B76F6;transform:translateY(-2px)}
+.btn.secondary{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn.secondary:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:44px}
+.qcard{display:flex;gap:10px;align-items:center;padding:12px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;text-decoration:none;color:#E7EDFA;font-weight:500;font-size:15px;transition:transform .25s var(--ease),background .25s,border-color .25s}
+.qcard .n{font-family:Fraunces,serif;color:#8DB4FF;font-weight:600;font-size:14px}
+.qcard:hover{transform:translateY(-2px);background:rgba(255,255,255,.12);border-color:rgba(141,180,255,.6)}
+.hero .anim{opacity:0;transform:translateY(14px);animation:rise .8s var(--ease) forwards}
+.hero .anim:nth-child(2){animation-delay:.08s}.hero .anim:nth-child(3){animation-delay:.16s}
+.hero .anim:nth-child(4){animation-delay:.24s}.hero .anim:nth-child(5){animation-delay:.32s}.hero .anim:nth-child(6){animation-delay:.4s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* logos */
+.logos{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px}
+.logo-slot{position:relative;width:150px;height:64px;border-radius:12px;display:grid;place-items:center;overflow:hidden;
+  border:1.5px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.04);color:rgba(255,255,255,.55);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.logo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;background:#fff}
+.logo-slot.has-img{border-style:solid;border-color:rgba(255,255,255,.2)}
+.footer-logos{justify-content:center;margin:0 0 16px}
+.footer-logos .logo-slot{border-color:var(--line);background:var(--slot);color:var(--muted)}
+
+.logo-slot.logo-main{width:220px;height:76px;font-size:13px}
+
+/* logos institucionais (UniFG + InovaHub) — PNGs com fundo transparente */
+.top-logo{display:flex;align-items:center;height:40px;padding:0 4px;margin-left:6px;border-radius:10px;flex-shrink:0}
+.top-logo img{display:block;height:40px;width:auto}
+[data-theme="dark"] .top-logo{background:#fff;padding:2px 8px}
+[data-theme="dark"] .top-logo img{height:36px}
+.partner-logos{display:flex;align-items:center;gap:18px;padding:6px 10px;border-radius:16px}
+.partner-logos img{display:block;width:auto;height:64px}
+.partner-logos .sep{width:1px;align-self:stretch;margin:6px 0;background:var(--line)}
+[data-theme="dark"] .partner-logos{background:#fff;padding:10px 20px}
+[data-theme="dark"] .partner-logos .sep{background:#DCE4F2}
+.footer-partners{display:flex;justify-content:center;margin:0 0 14px}
+@media (max-width:560px){.top-logo,.top-logo img{height:38px}[data-theme="dark"] .top-logo img{height:34px}}
+
+/* closing / arte Agestar */
+.closing{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:center;margin:24px 0 0;padding:36px;border-radius:24px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;position:relative;overflow:hidden}
+.closing::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 260px at 100% 0%,rgba(37,99,235,.55),transparent 65%),radial-gradient(300px 220px at 0% 100%,rgba(45,212,191,.18),transparent 65%);pointer-events:none}
+.closing > *{position:relative}
+.closing-eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8DB4FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:5px 11px;border-radius:99px}
+.closing h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(26px,3.2vw,34px);line-height:1.15;letter-spacing:-.02em;margin:14px 0 12px;color:#fff}
+.closing p{color:#C9D6F2;margin:0 0 22px}
+.closing-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn.outline{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.btn.outline:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.closing-art{position:relative;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px;transform:rotate(2.5deg);transition:transform .5s var(--ease),box-shadow .5s;box-shadow:0 30px 50px -20px rgba(0,0,0,.6)}
+.closing-art:hover,.closing-art:focus-visible{transform:rotate(0) translateY(-6px) scale(1.02);box-shadow:0 40px 60px -22px rgba(0,0,0,.7)}
+.closing-art:focus-visible{outline:3px solid #8DB4FF;outline-offset:4px}
+.closing-art img{display:block;width:100%;height:auto;border-radius:18px}
+.zoom-hint{position:absolute;left:50%;bottom:12px;transform:translate(-50%,6px);background:rgba(11,30,74,.85);color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;opacity:0;transition:.3s var(--ease);white-space:nowrap}
+.closing-art:hover .zoom-hint{opacity:1;transform:translate(-50%,0)}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(4,11,29,.86);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lightbox img{max-width:min(92vw,620px);max-height:88vh;width:auto;height:auto;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:scale(.94);transition:transform .4s var(--ease)}
+.lightbox.open img{transform:none}
+.lb-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}
+.lb-close:hover{background:rgba(255,255,255,.18)}
+@media (max-width:760px){.closing{grid-template-columns:1fr;padding:26px}.closing-art{max-width:300px;margin:0 auto;transform:none}}
+
+/* topbar actions */
+.actions{display:flex;align-items:center;gap:8px;margin-left:12px}
+.topbar .current{margin-left:auto}
+.icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s var(--ease),border-color .2s}
+.icon-btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.icon-btn .sun{display:none}
+[data-theme="dark"] .icon-btn .sun{display:block}
+[data-theme="dark"] .icon-btn .moon{display:none}
+.team-link{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:11px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s,transform .2s var(--ease)}
+.team-link:hover{background:var(--blue-2);transform:translateY(-1px)}
+@media (max-width:560px){.logos{gap:10px}.logo-slot.logo-main{width:180px;height:64px}.team-link .lbl{display:none}.team-link{width:40px;padding:0;justify-content:center}.brand .txt{display:none}}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;padding:48px 24px 120px}
+aside.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+.toc-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px 12px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc > nav > ul > li{margin:2px 0}
+.toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink-2);padding:7px 12px;border-radius:10px;font-size:15px;line-height:1.35;transition:background .2s,color .2s}
+.toc a .n{font-family:Fraunces,serif;font-size:13px;color:var(--muted);min-width:20px;transition:color .2s}
+.toc a:hover{background:var(--paper-2);color:var(--ink)}
+.toc a.active{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.toc a.active .n{color:var(--blue)}
+.toc .subs{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease);margin-left:22px;border-left:2px solid var(--line)}
+.toc .subs > li:first-child{min-height:0}
+.toc .subs{overflow:hidden}
+.toc li.open > .subs{grid-template-rows:1fr}
+.toc .subs-inner{min-height:0}
+.toc .subs a{font-size:14px;padding:5px 12px;border-radius:0 8px 8px 0;margin-left:-2px;border-left:2px solid transparent}
+.toc .subs a.active{background:transparent;box-shadow:none;border-left-color:var(--blue);color:var(--blue)}
+
+main{min-width:0;max-width:760px}
+.chapter{padding-top:8px;margin-bottom:84px}
+.chapter-num{display:inline-block;font-family:Fraunces,serif;font-weight:600;font-size:15px;color:var(--blue);background:var(--blue-soft);border-radius:8px;padding:2px 10px;margin-bottom:10px}
+.chapter h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(28px,3.6vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0 0 20px}
+.sub{margin-top:40px}
+.sub h3{display:flex;align-items:center;gap:12px;font-family:Fraunces,serif;font-weight:600;font-size:23px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+.badge{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:700 16px Figtree}
+p{margin:0 0 16px}
+strong{font-weight:700}
+main ul,main ol{padding-left:22px;margin:0 0 18px}
+main li{margin:6px 0}
+main li::marker{color:var(--blue)}
+
+/* tables */
+.table-wrap{overflow-x:auto;margin:20px 0 24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
+thead th{background:var(--paper-2);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+thead th strong{font-weight:700}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--row-hover)}
+td:first-child{font-weight:600}
+
+/* prompt cards */
+.prompt{position:relative;margin:20px 0 26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.prompt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--blue),var(--blue-2))}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0 22px}
+.prompt-tag{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.prompt blockquote{margin:0;padding:8px 22px 18px;font-size:16.5px;color:var(--ink)}
+.prompt blockquote p:last-child{margin:0}
+mark.ph{background:var(--ph-bg);color:var(--ph-ink);border-radius:5px;padding:0 3px;font-weight:600}
+.copy{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);border-radius:9px;padding:6px 10px;font:600 13px Figtree;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.copy:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.copy:active{transform:scale(.96)}
+.copy.done{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin:18px 0 26px;padding:20px;background:var(--paper-2);border-radius:var(--radius)}
+.bubble{max-width:82%;padding:10px 14px;border-radius:16px;font-size:15.5px;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.bubble .who{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.bubble.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.bubble.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;color:var(--ink-2);font-style:italic}
+.chat.in .bubble{animation:pop .5s var(--ease) both}
+.chat.in .bubble:nth-child(2){animation-delay:.15s}.chat.in .bubble:nth-child(3){animation-delay:.3s}
+.chat.in .bubble:nth-child(4){animation-delay:.45s}.chat.in .bubble:nth-child(5){animation-delay:.6s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* search */
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin:20px 0 8px;color:var(--muted);transition:border-color .2s,box-shadow .2s;position:sticky;top:70px;z-index:5}
+.search:focus-within{border-color:var(--blue-2);box-shadow:0 0 0 4px var(--ring)}
+.search input{flex:1;border:0;outline:0;background:transparent;font:16px Figtree;color:var(--ink);padding:10px 0}
+#tplCount{font-size:13px;white-space:nowrap}
+.tpl{transition:opacity .3s}
+.tpl.hidden{display:none}
+.empty{display:none;padding:24px;text-align:center;color:var(--muted)}
+
+/* checklist */
+.check-progress{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+.check-progress .bar{flex:1;height:8px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+.check-progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#60A5FA);border-radius:99px;transition:width .5s var(--ease)}
+#checkCount{font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.ghost{border:0;background:none;color:var(--muted);font:600 13px Figtree;cursor:pointer;padding:4px 6px;border-radius:6px}
+.ghost:hover{color:var(--coral)}
+ul.task-list{list-style:none;padding:0}
+.task-list li{margin:8px 0}
+.task-list label{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.task-list label:hover{border-color:var(--blue-2);transform:translateX(3px)}
+.task-list input{position:absolute;opacity:0;pointer-events:none}
+.task-list .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line);background:var(--paper);position:relative;transition:background .25s,border-color .25s}
+.task-list .box::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .25s var(--ease)}
+.task-list input:checked + .box{background:var(--blue);border-color:var(--blue)}
+.task-list input:checked + .box::after{transform:rotate(45deg) scale(1)}
+.task-list input:focus-visible + .box{box-shadow:0 0 0 4px var(--ring)}
+.task-list label:has(input:checked){background:var(--checked-bg)}
+
+/* chapter nav footer */
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.pager a{flex:1;max-width:48%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--card);transition:transform .25s var(--ease),border-color .25s}
+.pager a:hover{transform:translateY(-2px);border-color:var(--blue-2)}
+.pager small{display:block;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pager .next{text-align:right;margin-left:auto}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* back to top */
+.totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:14px;border:0;background:var(--totop);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);opacity:0;transform:translateY(12px);pointer-events:none;transition:.35s var(--ease);z-index:40}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{background:var(--blue)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--navy-2);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.35s var(--ease);pointer-events:none;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;color:var(--muted);font-size:14px}
+
+/* mobile */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s;z-index:55}
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0;padding-top:32px}
+  .menu-btn{display:inline-flex}
+  .topbar .current{display:none}
+  .actions{margin-left:auto}
+  aside.toc{position:fixed;top:0;left:0;bottom:0;height:100vh;height:100dvh;align-self:stretch;width:min(320px,86vw);max-height:none;background:var(--paper);z-index:56;padding:20px 14px;transform:translateX(-105%);transition:transform .4s var(--ease);box-shadow:20px 0 40px -20px rgba(0,0,0,.3)}
+  body.nav-open aside.toc{transform:none}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  .search{top:62px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero{padding:48px 20px 44px}
+  .layout{padding-left:18px;padding-right:18px}
+  th,td{padding:12px 14px}
+  .bubble{max-width:92%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal,.hero .anim{opacity:1;transform:none}
+}
+
+/* ---- página Claude Code ---- */
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.back{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;transition:border-color .2s,transform .2s var(--ease)}
+.back:hover{border-color:var(--blue);transform:translateX(-2px)}
+.cc-hero{padding-bottom:120px}
+.cc-hero .qcards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+.intro{position:relative;z-index:2;margin:-80px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding:32px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 60px -30px rgba(11,30,74,.45)}
+.intro h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(24px,3vw,30px);letter-spacing:-.02em;line-height:1.2;margin:0 0 14px}
+.intro p{color:var(--ink-2)}
+.intro p:last-child{margin:0}
+.about{background:var(--paper-2);border-radius:16px;padding:20px 22px;font-size:15px;align-self:start}
+.about .tag{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.about ul{list-style:none;margin:0;padding:0}
+.about li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);color:var(--ink-2);line-height:1.45}
+.about li:first-child{border-top:0}
+.about li b{color:var(--ink);min-width:74px;font-weight:700}
+
+.topics{display:flex;flex-direction:column;gap:22px;margin:56px 0 0}
+.topic{display:grid;grid-template-columns:76px minmax(0,1fr);gap:22px;padding:32px 32px 30px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);scroll-margin-top:90px;transition:border-color .3s}
+.topic:hover{border-color:var(--blue)}
+.topic-num{font-family:Fraunces,serif;font-weight:600;font-size:46px;line-height:1;color:var(--blue);letter-spacing:-.03em}
+.topic h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(23px,2.8vw,28px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 14px}
+.topic > div > p{color:var(--ink-2)}
+
+.practice{margin-top:18px;background:var(--paper-2);border-radius:14px;padding:16px 20px}
+.practice .tag{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.practice ul{list-style:none;margin:0;padding:0}
+.practice li{position:relative;padding:5px 0 5px 28px;font-size:15.5px;line-height:1.55}
+.practice li::before{content:"";position:absolute;left:2px;top:10px;width:16px;height:16px;border-radius:50%;background:var(--blue)}
+.practice li::after{content:"";position:absolute;left:8px;top:13px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px}
+.product{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.product b{display:block;font-size:15.5px;margin-bottom:2px}
+.product span{font-size:14px;color:var(--muted);line-height:1.45;display:block}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 4px}
+.mode{padding:14px 16px;border-radius:14px;background:var(--blue-soft)}
+.mode b{display:block;color:var(--blue);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.mode span{font-size:15px;color:var(--ink-2);line-height:1.5;display:block;margin-top:2px}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:6px 0 16px;counter-reset:f}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font-weight:600;font-size:15px}
+.flow li::before{content:counter(f);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:13px}
+.flow li.key{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+
+.alert{margin:6px 0 4px;padding:14px 18px;border-radius:14px;border:1px solid rgba(217,72,95,.35);background:rgba(217,72,95,.08);color:var(--ink);font-size:15.5px}
+.alert b{color:var(--coral)}
+kbd,code.cmd{font:600 14px ui-monospace,Consolas,monospace;background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+
+.note{margin:28px 0 0;color:var(--muted);font-size:14px;font-style:italic;text-align:center}
+.cc-footer{margin-top:80px}
+@media (max-width:860px){.intro{grid-template-columns:1fr}.products{grid-template-columns:1fr}}
+@media (max-width:560px){.back .lbl{display:none}.back{width:40px;padding:0;justify-content:center}
+  .intro{padding:22px;margin-top:-70px}.topic{grid-template-columns:1fr;gap:6px;padding:24px 20px}.topic-num{font-size:36px}.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="index.html"><span class="logo">P</span><span class="txt">Manual de Prompts</span></a>
+  <span class="current"></span>
+  <div class="actions">
+    <a class="back" href="index.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="lbl">Voltar ao manual</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+      <svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <span class="top-logo"><img src="assets/unifg-logo.png" alt="UniFG – Centro Universitário" width="204" height="190"></span>
+</header>
+
+<section class="hero cc-hero">
+  <div class="hero-inner">
+    <span class="eyebrow anim">Guia complementar · Claude Code</span>
+    <h1 class="anim">Claude no dia a dia do <em>professor</em></h1>
+    <p class="lead anim">Os tópicos essenciais para começar a usar o Claude Code como assistente na rotina da sala de aula: como funciona, como pedir bem, como manter o controle e como proteger os dados dos estudantes.</p>
+    <div class="qcards anim">
+      <a class="qcard" href="#produtos"><span class="n">01</span><span>Produtos e modos</span></a>
+      <a class="qcard" href="#instalar"><span class="n">02</span><span>Preparar e instalar</span></a>
+      <a class="qcard" href="#comando"><span class="n">03</span><span>O comando universal</span></a>
+      <a class="qcard" href="#permissoes"><span class="n">04</span><span>Permissões e pausa</span></a>
+      <a class="qcard" href="#fluxo"><span class="n">05</span><span>O fluxo seguro</span></a>
+      <a class="qcard" href="#lgpd"><span class="n">06</span><span>Privacidade (LGPD)</span></a>
+      <a class="qcard" href="#revisao"><span class="n">07</span><span>Revisão pedagógica</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="intro reveal">
+    <div>
+      <h2>Do bom prompt ao assistente que trabalha com você</h2>
+      <p>O manual de prompts ensina a pedir bem. Este guia dá o passo seguinte: usar o <strong>Claude Code</strong>, um assistente que, além de conversar, consegue trabalhar com arquivos e, quando conectado ao navegador, operar páginas como as plataformas educacionais que você já usa.</p>
+      <p>Mais poder exige mais cuidado. Por isso, os tópicos abaixo, selecionados da apostila <em>Claude Code como Assistente do Professor</em>, giram em torno de uma ideia central: <strong>a IA prepara e rascunha, o professor confere e decide.</strong></p>
+    </div>
+    <aside class="about">
+      <span class="tag">Sobre o material</span>
+      <ul>
+        <li><b>Base</b><span>Apostila da Formação Docente, nov. 2026</span></li>
+        <li><b>Para quem</b><span>Professores que vão começar a usar o Claude</span></li>
+        <li><b>Neste guia</b><span>7 dos 10 tópicos, com dicas práticas</span></li>
+      </ul>
+    </aside>
+  </section>
+
+  <div class="topics">
+
+    <article class="topic reveal" id="produtos">
+      <div class="topic-num">01</div>
+      <div>
+        <h2>Os três produtos e os dois modos de uso</h2>
+        <p>Antes de tudo, separe três coisas diferentes que levam o nome Claude:</p>
+        <div class="products">
+          <div class="product"><b>Claude</b><span>Conversa, planejamento e produção de texto em claude.ai.</span></div>
+          <div class="product"><b>Claude Code</b><span>Assistente no terminal que trabalha com arquivos e ferramentas autorizadas.</span></div>
+          <div class="product"><b>Claude in Chrome</b><span>Extensão que permite interagir com páginas do navegador.</span></div>
+        </div>
+        <p>E existem dois jeitos de usá-los:</p>
+        <div class="modes">
+          <div class="mode"><b>Modo orientador</b><span>Você faz os cliques e o Claude explica cada passo.</span></div>
+          <div class="mode"><b>Modo executor</b><span>O Claude opera a página conectada, sempre com a sua autorização.</span></div>
+        </div>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>No celular, ou sem controle do navegador, use o modo orientador.</li>
+          <li>A IA de cada plataforma (Canva, Twee etc.) continua gerando os próprios materiais; não há conexão nativa garantida com elas.</li>
+          <li>Uma resposta em texto não prova que algo foi feito no navegador. Confira na tela.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="instalar">
+      <div class="topic-num">02</div>
+      <div>
+        <h2>Preparar o computador e fazer o primeiro login</h2>
+        <p>Você precisa de um computador com Windows 10 (versão 1809 ou posterior) ou macOS 13 ou posterior, pelo menos 4 GB de RAM, Chrome atualizado e uma assinatura que inclua o Claude Code. A instalação é feita com um comando oficial colado no PowerShell (Windows) ou no Terminal (macOS), sem precisar de administrador. Depois, confira com <code class="cmd">claude --version</code>, abra o terminal na sua pasta de trabalho, digite <code class="cmd">claude</code> e faça o login pessoalmente no navegador.</p>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Instale apenas pelo método oficial; nunca use scripts de terceiros.</li>
+          <li>Crie uma pasta exclusiva para materiais fictícios ou sem dados pessoais e autorize só ela.</li>
+          <li>Use um perfil de trabalho separado no Chrome, sem abas pessoais.</li>
+          <li>Nunca cole senhas, códigos de autenticação ou chaves no chat.</li>
+          <li>Antes de comprar qualquer plano, verifique se o recurso já está disponível na sua conta ou escola.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="comando">
+      <div class="topic-num">03</div>
+      <div>
+        <h2>O comando universal: peça de forma estruturada</h2>
+        <p>O segredo dos bons resultados continua sendo um pedido completo. Um único modelo serve para qualquer plataforma: informe o modo, o site oficial, a turma, a disciplina, o tema, o objetivo e o formato, e peça que o Claude <strong>leia a tela real</strong>, <strong>explique os campos</strong> e <strong>pare antes de gerar</strong> para você conferir.</p>
+        <div class="prompt"><div class="prompt-head"><span class="prompt-tag">Prompt para copiar</span><button aria-label="Copiar prompt" class="copy" data-copy="Você é meu assistente pedagógico. Modo: [orientador ou executor]. Plataforma e endereço oficial: [site]. Turma: [ano]. Disciplina: [disciplina]. Tema: [tema]. Objetivo: [objetivo]. Formato e quantidade: [formato]. Leia a tela real antes de agir. Explique os campos e prepare os valores. Pare antes de gerar para minha conferência. Não publique, atribua, compartilhe, exclua, compre ou altere configurações sem autorização explícita." type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16"><rect fill="none" height="11" rx="2" stroke="currentColor" stroke-width="2" width="11" x="9" y="9"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg><span>Copiar</span></button></div><blockquote>
+          <p>Você é meu assistente pedagógico. Modo: <mark class="ph">[orientador ou executor]</mark>. Plataforma e endereço oficial: <mark class="ph">[site]</mark>. Turma: <mark class="ph">[ano]</mark>. Disciplina: <mark class="ph">[disciplina]</mark>. Tema: <mark class="ph">[tema]</mark>. Objetivo: <mark class="ph">[objetivo]</mark>. Formato e quantidade: <mark class="ph">[formato]</mark>. Leia a tela real antes de agir. Explique os campos e prepare os valores. Pare antes de gerar para minha conferência. Não publique, atribua, compartilhe, exclua, compre ou altere configurações sem autorização explícita.</p>
+        </blockquote></div>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Troque os trechos entre colchetes pelos dados da sua aula.</li>
+          <li>Sem imagem da tela, descreva o que aparece ou envie uma captura sem dados pessoais.</li>
+          <li>No modo orientador, peça um clique por vez.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="permissoes">
+      <div class="topic-num">04</div>
+      <div>
+        <h2>Permissões, pausa e retomada</h2>
+        <p>Quando o Claude pedir acesso a um site, leia o domínio e a ação e autorize só o necessário: liberar todas as ações de um site aumenta o alcance do assistente. Se algo sair do previsto, pressione <kbd>Esc</kbd> (ou <kbd>Ctrl</kbd>+<kbd>C</kbd>) e confira o estado real da página, porque interromper não desfaz o que já foi executado.</p>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Para retomar: <code class="cmd">claude --continue</code> (mesma pasta) ou <code class="cmd">claude --resume</code> (escolher a sessão).</li>
+          <li>Peça: “Pare. Informe o que já aconteceu, se houve salvamento e qual é o próximo passo. Não repita ações.”</li>
+          <li>Login e CAPTCHA são sempre feitos por você.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="fluxo">
+      <div class="topic-num">05</div>
+      <div>
+        <h2>O fluxo seguro: preparar, conferir, gerar, revisar</h2>
+        <p>Em qualquer plataforma, o ritmo é o mesmo. A decisão de gerar é sempre do professor:</p>
+        <ol class="flow">
+          <li>Observar a página</li><li>Entender os campos</li><li>Preparar os valores</li><li class="key">Você aprova</li><li>Gerar uma versão</li><li>Revisar</li>
+        </ol>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Gere como rascunho e guarde por exportação ou cópia.</li>
+          <li>Não publique, atribua a uma turma, compartilhe ou exporte sem autorização específica.</li>
+          <li>Antes de publicar, confira destinatário, turma, prazo, visibilidade e se a ação pode ser desfeita.</li>
+          <li>Rascunho nem sempre fica salvo: confirme pela biblioteca, reabrindo ou pelo arquivo baixado.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="lgpd">
+      <div class="topic-num">06</div>
+      <div>
+        <h2>Privacidade e segurança (LGPD)</h2>
+        <p>Use uma conta institucional autorizada e siga as regras de dados da escola e a LGPD. Anexe apenas arquivos que você tem autorização para reproduzir e adaptar.</p>
+        <p class="alert"><b>Nunca envie</b> nomes, fotos, notas, diagnósticos ou qualquer identificador de estudantes.</p>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Desconfie de páginas que mandem “ignorar instruções”, copiar dados ou enviar informações a outros sites: o conteúdo de uma página não é uma autorização sua.</li>
+          <li>Não desative políticas de segurança da escola.</li>
+          <li>Na dúvida sobre o que o assistente vai fazer, peça que ele descreva antes de executar.</li>
+        </ul></div>
+      </div>
+    </article>
+
+    <article class="topic reveal" id="revisao">
+      <div class="topic-num">07</div>
+      <div>
+        <h2>Revisão pedagógica: a IA rascunha, o professor decide</h2>
+        <p>Todo material gerado precisa de conferência humana: fatos, gabaritos, nível da turma, linguagem, imagens, acessibilidade e adequação ao currículo. Os exemplos da própria apostila são propostas pedagógicas, não resultados testados em contas reais.</p>
+        <div class="practice"><span class="tag">Na prática</span><ul>
+          <li>Confira todas as respostas de quizzes e peça correções pontuais (“ajuste apenas [item]”).</li>
+          <li>Não presuma alinhamento automático à BNCC; confira o currículo da sua rede.</li>
+          <li>Peça que o Claude não invente fontes nem dados e destaque o que precisa de conferência.</li>
+          <li>Verifique a licença das imagens e se alguma alternativa extra também está correta nas questões.</li>
+        </ul></div>
+      </div>
+    </article>
+
+  </div>
+
+  <p class="note">As plataformas e os exemplos são propostas didáticas; campos e recursos podem variar por conta, idioma ou atualização. Consulte sempre a documentação oficial.</p>
+</div>
+
+<footer class="cc-footer">
+  <div class="footer-partners">
+    <div class="partner-logos">
+      <img src="assets/unifg-logo.png" alt="UniFG – Centro Universitário" width="204" height="190" loading="lazy">
+      <span class="sep" aria-hidden="true"></span>
+      <img src="assets/inovahub-logo.png" alt="InovaHub UniFG" width="362" height="360" loading="lazy">
+    </div>
+  </div>
+  <a href="index.html">← Voltar ao Manual de Prompts</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
+  // toast
+  const toast=$('#toast'); let tt;
+  function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),1800);}
+  // copiar prompt
+  $$('.copy').forEach(b=>b.addEventListener('click',async()=>{
+    const txt=b.dataset.copy, sp=b.querySelector('span'); let ok=false;
+    try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){
+      try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(_){}
+    }
+    if(ok){b.classList.add('done');sp.textContent='Copiado!';say('Prompt copiado. Agora é só trocar os [colchetes].');setTimeout(()=>{b.classList.remove('done');sp.textContent='Copiar';},1800);}
+    else{const sel=getSelection(),r=document.createRange();r.selectNodeContents(b.closest('.prompt').querySelector('blockquote'));sel.removeAllRanges();sel.addRange(r);say('Texto selecionado: use Ctrl+C para copiar.');}
+  }));
+  // revelar ao rolar
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{rootMargin:'0px 0px -6% 0px',threshold:.05});
+  $$('.reveal').forEach(el=>io.observe(el));
+  // barra superior: mostra o tópico atual
+  const top=$('#topbar'), cur=$('.current'), topics=$$('.topic');
+  const f=()=>{top.classList.toggle('scrolled',scrollY>40);
+    let t=null; topics.forEach(s=>{if(s.getBoundingClientRect().top<120)t=s;});
+    cur.textContent=t?$('.topic-num',t).textContent+' · '+$('h2',t).textContent:'';};
+  addEventListener('scroll',f,{passive:true}); f();
+  // tema
+  $('#themeBtn').addEventListener('click',()=>{const d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';
+    d.setAttribute('data-theme',n);try{localStorage.setItem('manual-theme',n);}catch(e){}});
+  addEventListener('storage',e=>{if(e.key==='manual-theme'&&e.newValue)document.documentElement.setAttribute('data-theme',e.newValue);});
+})();
+</script>
+</body>
+</html>
