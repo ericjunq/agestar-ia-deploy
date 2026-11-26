@@ -92,6 +92,7 @@ a{color:var(--blue)}
 .top-logo img{display:block;height:40px;width:auto}
 [data-theme="dark"] .top-logo{background:#fff;padding:2px 8px}
 [data-theme="dark"] .top-logo img{height:36px}
+.brand .brand-logo{margin-left:0}
 .partner-logos{display:flex;align-items:center;gap:18px;padding:6px 10px;border-radius:16px}
 .partner-logos img{display:block;width:auto;height:64px}
 .partner-logos .sep{width:1px;align-self:stretch;margin:6px 0;background:var(--line)}
@@ -310,7 +311,7 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
 <body>
 
 <header class="topbar" id="topbar">
-  <a class="brand" href="index.html"><span class="logo">P</span><span class="txt">Manual de Prompts</span></a>
+  <a class="brand" href="index.html"><span class="top-logo brand-logo"><img src="assets/unifg-logo.png" alt="UniFG – Centro Universitário" width="204" height="190"></span><span class="txt">Manual de Prompts Agestar IA</span></a>
   <span class="current"></span>
   <div class="actions">
     <a class="back" href="index.html">
@@ -322,43 +323,42 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
       <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
-  <span class="top-logo"><img src="assets/unifg-logo.png" alt="UniFG – Centro Universitário" width="204" height="190"></span>
 </header>
 
 <section class="hero team-hero">
   <div class="hero-inner">
     <span class="eyebrow anim">Quem fez este manual</span>
     <h1 class="anim">Nossa <em>equipe</em></h1>
-    <p class="lead anim">Conheça as pessoas por trás do Manual de Prompts para Professores do Ensino Médio.</p>
+    <p class="lead anim">Conheça as pessoas por trás do Manual de Prompts para Professores do Ensino Fundamental e Médio.</p>
   </div>
 </section>
 
 
 
 <div class="wrap">
-  <!-- FOTO DA EQUIPE: salve a imagem como assets/equipe.jpg -->
+  <!-- FOTO DA EQUIPE: mesma foto do encerramento usada na galeria de veja-como-foi.html -->
   <figure class="photo reveal" style="margin-bottom:0">
-    <img src="assets/equipe.jpg" alt="Foto da equipe do projeto" onerror="this.remove()">
+    <img src="assets/veja-como-foi/foto-1.jpg" alt="Estudantes, docentes da UniFG e professores do CEPTI de Pindaí reunidos no encerramento do Agestar IA" style="object-position:50% 65%" onerror="this.remove()">
     <div class="ph">
       <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m21 16-5-5-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <strong>Foto da equipe</strong>
       <span>Salve a imagem como <code>assets/equipe.jpg</code></span>
     </div>
   </figure>
-  <p class="caption reveal">Equipe do projeto</p>
+  <p class="caption reveal">Equipe do Agestar IA com os professores participantes no encerramento do projeto</p>
 
 
   <!-- ORIENTADORES: fotos ficam em assets/equipe/orientadores/ -->
   <section class="group">
     <div class="group-head reveal"><h2>Orientadores</h2><span class="count" data-count="lead"></span></div>
     <div class="people lead-grid" data-group="lead">
-      <article class="person reveal"><div class="avatar"></div><div><h3>Nome do Orientador</h3><p>Orientador(a)</p></div></article>
+      <article class="person reveal"><div class="avatar"><img src="assets/equipe/orientadores/Gracilene_Mendes_de_Souza_Nogueira.jpeg" alt="Gracilene Mendes de Souza Nogueira" loading="lazy"></div><div><h3>Gracilene Mendes de Souza Nogueira</h3><p>Orientadora</p></div></article>
       <article class="person reveal"><div class="avatar"><img src="assets/equipe/orientadores/Hissamu_Shirado.jpeg" alt="Hissamu Shirado" loading="lazy"></div><div><h3>Hissamu Shirado</h3><p>Coorientador</p></div></article>
     </div>
   </section>
 
-  <!-- PARTICIPANTES: gerados automaticamente, um card para cada foto em assets/equipe/alunos/
-       O nome do arquivo vira o nome exibido (Nome_Sobrenome.jpg -> "Nome Sobrenome"). -->
+  <!-- PARTICIPANTES: gerados a partir da lista ALUNOS no script no fim desta página
+       (fotos em assets/equipe/alunos/). O nome do arquivo vira o nome exibido. -->
   <section class="group">
     <div class="group-head reveal"><h2>Participantes</h2><span class="count" data-count="members"></span></div>
     <div class="people" data-group="members"></div>
@@ -379,25 +379,16 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
 <script>
 (function(){
   const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
-  // ---- PARTICIPANTES: um card para cada foto em assets/equipe/alunos/ ----
-  // A lista de arquivos vem da API do GitHub: basta colocar a foto na pasta e dar push.
-  // FALLBACK só é usado se a API estiver indisponível (ex.: limite de requisições).
-  const REPO='ericjunq/agestar-ia-deploy', BRANCH='main', DIR='assets/equipe/alunos';
-  const FALLBACK=['Eric_Junqueira.jpeg','Franciele_Costa.jpg','Gabriel_Rocha.jpg','Gustavo_Almeida_Santos.jpg',
-    'Gustavo_Gomes.jpg','Helen_Mota.jpeg','Inária_Naciza.jpg','Pedro_Malheiros.jpg','Saulo_Guedes.JPG'];
-  const IMG=/\.(jpe?g|png|webp|gif|avif)$/i;
-  async function listPhotos(){
-    const key='equipe-alunos';
-    try{const c=JSON.parse(sessionStorage.getItem(key)); if(Array.isArray(c)&&c.length) return c;}catch(e){}
-    try{
-      const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DIR+'?ref='+BRANCH);
-      if(!r.ok) throw 0;
-      const files=(await r.json()).filter(f=>f.type==='file'&&IMG.test(f.name)).map(f=>f.name);
-      if(!files.length) throw 0;
-      try{sessionStorage.setItem(key,JSON.stringify(files));}catch(e){}
-      return files;
-    }catch(e){return FALLBACK;}
-  }
+  // ---- PARTICIPANTES: um card para cada foto listada abaixo (arquivos em assets/equipe/alunos/) ----
+  // Ao adicionar uma foto na pasta, inclua o nome do arquivo nesta lista.
+  // O nome do arquivo vira o nome exibido (Nome_Sobrenome.jpg -> "Nome Sobrenome"); a ordem é alfabética.
+  const DIR='assets/equipe/alunos';
+  const ALUNOS=['Andrey_Menezes_de_Oliveira.jpg','Davi_Prates_Dias.jpg','Eric_Junqueira.jpeg','Flavia_Lima.jpg',
+    'Franciele_Costa.jpg','Gabriel_Normanha.jpg','Gabriel_Rocha.jpg','Guilherme_Eduardo.jpg','Guilherme_Roque.jpg',
+    'Gustavo_Almeida_Santos.jpg','Gustavo_Gomes.jpg','Gustavo_Rodrigues_Gonçalves.jpg','Helen_Mota.jpeg','Inácio_Lima.jpg',
+    'Inária_Naciza.jpg','Jaqueline_Meira.jpg','Joao_Lucas_Brasileiro.jpg','Klever_Baliza.jpg','Livia_Fernandes.jpg',
+    'Marcos_Matos.jpg','Maria_Ines_Costa.jpg','Miguel_Artur_Santos_Silva.jpg','Nadmila_Almeida_Nascimento.jpg',
+    'Pedro_Malheiros.jpg','Ruan_Lopes.jpeg','Samuel_Souza.jpg','Saulo_Guedes.JPG','Tallita_Souza.jpg'];
   const toName=f=>f.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
   function personCard(src,name){
     const art=document.createElement('article'); art.className='person reveal';
@@ -423,13 +414,10 @@ footer{border-top:1px solid var(--line);padding:32px 24px;text-align:center;colo
     $$('.people').forEach(g=>$$('.person:not(.in)',g).forEach((p,i)=>p.style.transitionDelay=(i*60)+'ms'));
     $$('.reveal:not(.in)').forEach(el=>io.observe(el));
   }
+  const grid=$('[data-group="members"]');
+  ALUNOS.slice().sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(f=>
+    grid.appendChild(personCard(DIR+'/'+encodeURIComponent(f),toName(f))));
   refresh();
-  listPhotos().then(files=>{
-    const grid=$('[data-group="members"]');
-    files.slice().sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(f=>
-      grid.appendChild(personCard(DIR+'/'+encodeURIComponent(f),toName(f))));
-    refresh();
-  });
   // barra superior
   const top=$('#topbar'); const f=()=>top.classList.toggle('scrolled',scrollY>40); addEventListener('scroll',f,{passive:true}); f();
   // tema

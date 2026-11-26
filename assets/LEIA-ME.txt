@@ -1,9 +1,15 @@
 Coloque aqui as imagens do site (os nomes precisam ser exatamente estes):
 
   logo.png                -> logo do topo (aparece nas duas páginas)
-  equipe.jpg              -> foto da equipe (página equipe.html)
   agestar-ia-2026-2.jpg   -> arte do Agestar IA (já incluída, no fim do manual)
 
-Enquanto logo.png ou equipe.jpg não existirem, o site mostra um espaço reservado no lugar.
-Os nomes de orientadores e participantes são editados direto em equipe.html
-(procure pelos comentários "ORIENTADORES" e "PARTICIPANTES").
+Enquanto logo.png não existir, o site mostra um espaço reservado no lugar.
+A foto da equipe (equipe.html) usa a mesma foto do encerramento: veja-como-foi/foto-1.jpg.
+
+Página "Veja como foi" (veja-como-foi.html): fotos em veja-como-foi/
+  capa.jpg                -> foto de abertura
+  foto-1.jpg ... foto-7.jpg -> galeria (legendas editadas direto no HTML)
+
+Equipe: orientadores ficam em equipe/orientadores/ e são editados direto em equipe.html
+(comentário "ORIENTADORES"). Participantes ficam em equipe/alunos/ e precisam ser
+incluídos também na lista ALUNOS, no script no fim de equipe.html.
